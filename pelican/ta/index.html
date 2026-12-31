@@ -57,7 +57,7 @@ function show() {
   $('choose').hidden = known; $('help').hidden = !known; $('done').hidden = !complete;
   $('check').hidden = !(p.pelican || p.works || mine.length); // nothing to check until there's a game
   for (const pic of document.querySelectorAll('[data-ta]')) pic.hidden = pic.dataset.ta !== p.ta + (complete ? '-cheer' : '');
-  $('say').textContent = p.say || 'Hi! What should your pelican game be? Describe it in one sentence.';
+  $('say').textContent = p.say || 'Hi! What game should we make? For example: Make a video game where a pelican rides a bicycle on the beach.';
   $('list').replaceChildren(...[[p.pelican, 'A pelican rides a bicycle'], [p.works, 'The game works'],
     [mine.length >= 3, 'Your own improvements: ' + mine.length + (mine.length < 3 ? ' of 3' : ''), mine.join(', ')]].map(([ok, text, more]) => {
       const li = document.createElement('li'), words = document.createElement('span'), sr = document.createElement('span');
