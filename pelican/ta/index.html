@@ -24,10 +24,13 @@ h1{font-size:27px;line-height:1.15;margin:0 0 14px;color:#1b6f8c}
 .bubble{position:relative;background:#fff;border:3px solid #14203a;border-radius:22px;padding:16px 20px;font-size:23px;overflow-wrap:anywhere}
 .bubble:after{content:"";position:absolute;left:calc(50% - 9px);bottom:-12px;width:18px;height:18px;background:#fff;border:solid #14203a;border-width:0 3px 3px 0;transform:rotate(45deg)}
 .ta{display:block;height:clamp(200px,38vh,340px);max-width:100%;margin:24px auto 0;object-fit:contain}
-ul{list-style:none;margin:20px 0 0;padding:18px 20px;display:grid;gap:12px;background:#fff;border-radius:16px}
-li{display:flex;gap:12px;align-items:flex-start}li small{display:block;font-size:17px;color:#43506b}
-li i{flex:none;width:28px;height:28px;border:3px solid #14203a;border-radius:8px;background:#fff}
-li.done i{background:#178a45 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M4 11l5 5 9-10' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/22px no-repeat;border-color:#178a45}
+.hint{text-align:center;margin:14px 0 0;font-size:19px;color:#43506b}
+#check{margin-top:28px;padding-top:18px;border-top:2px solid #14203a2e}
+h2{font-size:20px;margin:0 0 10px;color:#1b6f8c}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:18px}
+li{display:flex;gap:10px;align-items:flex-start;color:#43506b}li.done{color:#14203a}li small{display:block;font-size:16px;color:#43506b}
+li i{flex:none;width:22px;height:22px;margin-top:1px;border:2px dashed #8792a8;border-radius:50%}
+li.done i{background:#178a45 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M4 11l5 5 9-10' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat;border:2px solid #178a45}
 #done{background:#74117d;color:#fff;border-radius:16px;padding:14px 20px;margin:0 0 16px;font-size:28px;text-align:center}
 .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 </style></head><body><main>
@@ -37,7 +40,8 @@ li.done i{background:#178a45 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
 <div class="pick"><div><img src="pictures/engineer.png" alt="">Engineer</div><div><img src="pictures/agent.png" alt="">Agent</div><div><img src="pictures/professor.png" alt="">Professor</div></div></section>
 <section id="help" hidden><div class="bubble" id="say"></div>
 <img class="ta" data-ta="engineer" src="pictures/engineer.png" alt="Engineer" hidden><img class="ta" data-ta="engineer-cheer" src="pictures/engineer-cheer.png" alt="Engineer, cheering" hidden><img class="ta" data-ta="agent" src="pictures/agent.png" alt="Agent" hidden><img class="ta" data-ta="agent-cheer" src="pictures/agent-cheer.png" alt="Agent, cheering" hidden><img class="ta" data-ta="professor" src="pictures/professor.png" alt="Professor" hidden><img class="ta" data-ta="professor-cheer" src="pictures/professor-cheer.png" alt="Professor, cheering" hidden>
-<ul id="list"></ul></section>
+<p class="hint">Type your answer in the chat.</p>
+<div id="check" hidden><h2>Assignment checklist</h2><ul id="list"></ul></div></section>
 </main>
 <script>
 const $ = id => document.getElementById(id), WHO = ['engineer', 'agent', 'professor'];
@@ -51,8 +55,9 @@ function show() {
   const p = location.hash.length > 1 ? fromAddress() : progress, mine = p.improvements, known = WHO.includes(p.ta);
   const complete = known && p.pelican && p.works && mine.length >= 3;
   $('choose').hidden = known; $('help').hidden = !known; $('done').hidden = !complete;
+  $('check').hidden = !(p.pelican || p.works || mine.length); // nothing to check until there's a game
   for (const pic of document.querySelectorAll('[data-ta]')) pic.hidden = pic.dataset.ta !== p.ta + (complete ? '-cheer' : '');
-  $('say').textContent = p.say || 'Hi! Type your first sentence in the chat.';
+  $('say').textContent = p.say || 'Hi! What should your pelican game be? Describe it in one sentence.';
   $('list').replaceChildren(...[[p.pelican, 'A pelican rides a bicycle'], [p.works, 'The game works'],
     [mine.length >= 3, 'Your own improvements: ' + mine.length + (mine.length < 3 ? ' of 3' : ''), mine.join(', ')]].map(([ok, text, more]) => {
       const li = document.createElement('li'), words = document.createElement('span'), sr = document.createElement('span');
