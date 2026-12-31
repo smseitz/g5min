@@ -9,6 +9,7 @@ const progress = {
   "game": 0,
   "pelican": false,
   "works": false,
+  "sound": false,
   "improvements": []
 };
 </script>
@@ -20,10 +21,16 @@ main{max-width:620px;margin:0 auto;padding:18px 20px 32px}
 h1{font-size:27px;line-height:1.15;margin:0 0 14px;color:#1b6f8c}
 .lead{font-size:22px;margin:0 0 16px}
 .pick{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center}
-.pick div{background:#fff;border-radius:16px;padding:16px 6px 12px}.pick img{height:clamp(110px,30vw,190px);width:100%;object-fit:contain;display:block;margin:0 auto 8px}
+.pick div{background:#fff;border-radius:16px;padding:16px 6px 12px}.pick .buddy{height:clamp(110px,30vw,190px);margin:0 auto 8px}
 .bubble{position:relative;background:#fff;border:3px solid #14203a;border-radius:22px;padding:16px 20px;font-size:23px;overflow-wrap:anywhere}
 .bubble:after{content:"";position:absolute;left:calc(50% - 9px);bottom:-12px;width:18px;height:18px;background:#fff;border:solid #14203a;border-width:0 3px 3px 0;transform:rotate(45deg)}
-.buddy{display:block;height:clamp(200px,38vh,340px);max-width:100%;margin:24px auto 0;object-fit:contain}
+.buddy{position:relative;width:fit-content;max-width:100%;margin:24px auto 0;height:clamp(200px,38vh,340px);transform-origin:50% 100%;animation:breathe 3.6s ease-in-out infinite alternate}
+.buddy img{display:block;height:100%;width:auto;max-width:100%;object-fit:contain}
+.buddy .blink,.buddy .look{position:absolute;inset:0;width:100%;opacity:0}.buddy.blinks .blink,.buddy.looks .look{opacity:1}.buddy.blinks .look{opacity:0}
+@keyframes breathe{from{transform:rotate(-.5deg)}to{transform:rotate(.5deg) scale(1.006,1.018)}}
+.working .buddy{animation:bob .9s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes bob{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg) translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.buddy,.working .buddy{animation:none}}
 .hint{text-align:center;margin:14px 0 0;font-size:19px;color:#43506b}
 #check{margin-top:28px;padding-top:18px;border-top:2px solid #14203a2e}
 h2{font-size:20px;margin:0 0 10px;color:#1b6f8c}
@@ -37,10 +44,10 @@ li.done i{background:#178a45 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
 <h1>Build your own pelican game</h1>
 <p id="done" hidden>Assignment 1 complete!</p>
 <section id="choose"><p class="lead">Who should be your buddy? Type a name in the chat.</p>
-<div class="pick"><div><img src="pictures/engineer.png" alt="">Engineer</div><div><img src="pictures/agent.png" alt="">Agent</div><div><img src="pictures/professor.png" alt="">Professor</div></div></section>
+<div class="pick"><div><div class="buddy"><img src="pictures/engineer.png" alt=""><img class="blink" src="pictures/engineer-blink.png" alt=""><img class="look" src="pictures/engineer-look.png" alt=""></div>Engineer</div><div><div class="buddy"><img src="pictures/agent.png" alt=""><img class="blink" src="pictures/agent-blink.png" alt=""><img class="look" src="pictures/agent-look.png" alt=""></div>Agent</div><div><div class="buddy"><img src="pictures/professor.png" alt=""><img class="blink" src="pictures/professor-blink.png" alt=""><img class="look" src="pictures/professor-look.png" alt=""></div>Professor</div></div></section>
 <section id="help" hidden><div class="bubble" id="say"></div>
-<img class="buddy" data-buddy="engineer" src="pictures/engineer.png" alt="Engineer" hidden><img class="buddy" data-buddy="engineer-cheer" src="pictures/engineer-cheer.png" alt="Engineer, cheering" hidden><img class="buddy" data-buddy="agent" src="pictures/agent.png" alt="Agent" hidden><img class="buddy" data-buddy="agent-cheer" src="pictures/agent-cheer.png" alt="Agent, cheering" hidden><img class="buddy" data-buddy="professor" src="pictures/professor.png" alt="Professor" hidden><img class="buddy" data-buddy="professor-cheer" src="pictures/professor-cheer.png" alt="Professor, cheering" hidden>
-<p class="hint">Type your answer in the chat.</p>
+<div class="buddy" data-buddy="engineer" hidden><img src="pictures/engineer.png" alt="Engineer"><img class="blink" src="pictures/engineer-blink.png" alt=""><img class="look" src="pictures/engineer-look.png" alt=""></div><div class="buddy" data-buddy="engineer-cheer" hidden><img src="pictures/engineer-cheer.png" alt="Engineer, cheering"><img class="blink" src="pictures/engineer-cheer-blink.png" alt=""><img class="look" src="pictures/engineer-cheer-look.png" alt=""></div><div class="buddy" data-buddy="agent" hidden><img src="pictures/agent.png" alt="Agent"><img class="blink" src="pictures/agent-blink.png" alt=""><img class="look" src="pictures/agent-look.png" alt=""></div><div class="buddy" data-buddy="agent-cheer" hidden><img src="pictures/agent-cheer.png" alt="Agent, cheering"><img class="blink" src="pictures/agent-cheer-blink.png" alt=""><img class="look" src="pictures/agent-cheer-look.png" alt=""></div><div class="buddy" data-buddy="professor" hidden><img src="pictures/professor.png" alt="Professor"><img class="blink" src="pictures/professor-blink.png" alt=""><img class="look" src="pictures/professor-look.png" alt=""></div><div class="buddy" data-buddy="professor-cheer" hidden><img src="pictures/professor-cheer.png" alt="Professor, cheering"><img class="blink" src="pictures/professor-cheer-blink.png" alt=""><img class="look" src="pictures/professor-cheer-look.png" alt=""></div>
+<p class="hint" id="hint" role="status">Type your answer in the chat.</p>
 <div id="check" hidden><h2>Assignment checklist</h2><ul id="list"></ul></div></section>
 </main>
 <script>
@@ -48,7 +55,7 @@ const $ = id => document.getElementById(id), WHO = ['engineer', 'agent', 'profes
 // On g5min.org the progress comes from the end of the address, after the #. Browsers never send that part to the website.
 function fromAddress() {
   const q = new URLSearchParams(location.hash.slice(1)), yes = k => ['1', 'true', 'yes'].includes(q.get(k));
-  return { buddy: q.get('buddy'), say: (q.get('say') || '').slice(0, 200), pelican: yes('pelican'), works: yes('works'),
+  return { buddy: q.get('buddy'), say: (q.get('say') || '').slice(0, 260), working: yes('working'), pelican: yes('pelican'), works: yes('works'),
     improvements: (q.get('improvements') || '').split('|').map(s => s.trim().slice(0, 60)).filter(Boolean).slice(0, 30) };
 }
 // If the page is open in two tabs, both show the newest progress. It's kept only in this browser.
@@ -64,8 +71,9 @@ function newest() {
 }
 function show(p = newest()) {
   const mine = p.improvements, known = WHO.includes(p.buddy);
-  const complete = known && p.pelican && p.works && mine.length >= 5;
-  $('choose').hidden = known; $('help').hidden = !known; $('done').hidden = !complete;
+  const complete = known && p.pelican && p.works && mine.length >= 5 && !p.working;
+  $('choose').hidden = known; $('help').hidden = !known; $('done').hidden = !complete; $('help').classList.toggle('working', !!p.working);
+  $('hint').textContent = p.working ? 'Working on it. This can take a minute or two.' : 'Type your answer in the chat.';
   $('check').hidden = !(p.pelican || p.works || mine.length); // nothing to check until there's a game
   for (const pic of document.querySelectorAll('[data-buddy]')) pic.hidden = pic.dataset.buddy !== p.buddy + (complete ? '-cheer' : '');
   $('say').textContent = p.say || 'Hi! What game should we make? For example: Make a video game where a pelican rides a bicycle on the beach.';
@@ -78,6 +86,16 @@ function show(p = newest()) {
 }
 show(); addEventListener('hashchange', () => show());
 addEventListener('storage', e => { const seen = e.key === KEY ? load() : []; if (seen.length) show(JSON.parse(seen[seen.length - 1])); });
+// Small signs of life: each character blinks and sometimes looks around.
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) for (const b of document.querySelectorAll('.buddy')) {
+  const blink = () => { b.classList.add('blinks'); setTimeout(() => b.classList.remove('blinks'), 130); };
+  const soon = () => setTimeout(() => {
+    blink(); const r = Math.random();
+    if (r < .2) setTimeout(blink, 280); else if (r < .45) { b.classList.add('looks'); setTimeout(() => { blink(); b.classList.remove('looks'); }, 1300); }
+    soon();
+  }, 2200 + Math.random() * 3300);
+  b.style.animationDelay = -Math.random() * 3 + 's'; setTimeout(soon, Math.random() * 1200);
+}
 // When opened as an ordinary file, look for changes every few seconds.
 if (location.protocol === 'file:') setTimeout(() => location.reload(), 4000);
 </script></body></html>
