@@ -51,8 +51,19 @@ function fromAddress() {
   return { buddy: q.get('buddy'), say: (q.get('say') || '').slice(0, 200), pelican: yes('pelican'), works: yes('works'),
     improvements: (q.get('improvements') || '').split('|').map(s => s.trim().slice(0, 60)).filter(Boolean).slice(0, 30) };
 }
-function show() {
-  const p = location.hash.length > 1 ? fromAddress() : progress, mine = p.improvements, known = WHO.includes(p.buddy);
+// If the page is open in two tabs, both show the newest progress. It's kept only in this browser.
+const KEY = 'pelican-buddy';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
+const save = list => { try { localStorage.setItem(KEY, JSON.stringify(list.slice(-60))); } catch {} };
+function newest() {
+  if (location.hash.length < 2) { if (location.protocol !== 'file:') save([]); return progress; }
+  const p = fromAddress(), text = JSON.stringify(p);
+  const seen = p.pelican || p.works || p.improvements.length ? load() : []; // no game yet: a fresh start
+  if (seen.includes(text)) return JSON.parse(seen[seen.length - 1]); // an old link: show the newest instead
+  save([...seen, text]); return p;
+}
+function show(p = newest()) {
+  const mine = p.improvements, known = WHO.includes(p.buddy);
   const complete = known && p.pelican && p.works && mine.length >= 5;
   $('choose').hidden = known; $('help').hidden = !known; $('done').hidden = !complete;
   $('check').hidden = !(p.pelican || p.works || mine.length); // nothing to check until there's a game
@@ -65,7 +76,8 @@ function show() {
       if (more) { const s = document.createElement('small'); s.textContent = more; words.append(s); }
       li.append(document.createElement('i'), words); return li; }));
 }
-show(); addEventListener('hashchange', show);
+show(); addEventListener('hashchange', () => show());
+addEventListener('storage', e => { const seen = e.key === KEY ? load() : []; if (seen.length) show(JSON.parse(seen[seen.length - 1])); });
 // When opened as an ordinary file, look for changes every few seconds.
 if (location.protocol === 'file:') setTimeout(() => location.reload(), 4000);
 </script></body></html>
