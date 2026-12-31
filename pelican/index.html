@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build your own pelican game | Graphics in 5 Minutes</title><meta name="description" content="Assignment 1 of Vibe Coding in 5 Minutes: make a video game where a pelican rides a bicycle, without writing any code."><meta property="og:title" content="Build your own pelican game | Graphics in 5 Minutes"><meta property="og:description" content="Assignment 1 of Vibe Coding in 5 Minutes: make a video game where a pelican rides a bicycle, without writing any code."><link rel="canonical" href="https://g5min.org/pelican/">
+<link rel="icon" href="../bug.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&amp;family=Comic+Neue:wght@700&amp;display=swap">
+<link rel="stylesheet" href="../style.css"><style>
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px 32px;align-items:end}.intro .words{align-self:center;padding-bottom:clamp(24px,4vw,56px)}
+.band.first{padding-bottom:0}.trio{display:flex;justify-content:center;align-items:flex-end;gap:1%}.trio img{width:auto;height:clamp(150px,21vw,280px);min-width:0;object-fit:contain}
+.steps{max-width:820px}.steps section+section{margin-top:52px}.steps p,.steps ul{margin-top:12px}.steps ul{padding-left:24px;margin-bottom:0}.steps li+li{margin-top:6px}
+table{border-collapse:collapse;width:100%;margin-top:18px}th,td{text-align:left;padding:12px 16px 12px 0;border-bottom:2px solid #14203a24;vertical-align:top}th[scope=row]{font-weight:700}
+.paste{background:var(--sun);border-radius:16px;padding:20px 22px;margin-top:18px}.paste p{font-size:20px;margin:0;overflow-wrap:anywhere}
+.paste button{font:700 17px "Atkinson Hyperlegible",sans-serif;min-height:48px;padding:0 24px;margin-top:16px;border:0;border-radius:12px;background:var(--ink);color:#fff;cursor:pointer}.paste button:hover{background:#000}.copied{margin-left:14px;font-weight:700}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}.intro .words{padding-bottom:0}}
+@media(max-width:560px){thead{position:absolute;clip-path:inset(50%)}tr{display:block;padding:12px 0;border-bottom:2px solid #14203a24}th,td{display:block;border:0;padding:2px 0}}
+</style></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="in"><a class="logo" href="../"><svg viewBox="-70 -78 160 134" aria-hidden="true"><g stroke-linecap="round"><g fill="#a8743c"><rect x="-50" y="22" width="11" height="28" rx="2" transform="rotate(8 -50 22)"/><rect x="-34" y="22" width="11" height="28" rx="2" transform="rotate(4 -34 22)"/><rect x="-18" y="22" width="11" height="28" rx="2" transform="rotate(0 -18 22)"/><rect x="-2" y="22" width="11" height="28" rx="2" transform="rotate(-4 -2 22)"/><rect x="14" y="22" width="11" height="28" rx="2" transform="rotate(-14 14 22)"/></g>
+<ellipse cx="-34" cy="-38" rx="15" ry="29" fill="#a5d63a" transform="rotate(-38 -34 -38)"/><ellipse cx="-2" cy="-46" rx="14" ry="27" fill="#c9ec4f" transform="rotate(12 -2 -46)"/>
+<ellipse cx="-12" cy="0" rx="50" ry="33" fill="#74117d"/><path d="M-60 8A50 33 0 0 0 36 8A56 30 0 0 1 -60 8Z" fill="#530a5b"/>
+<path d="M34-34L24-62M50-34L62-60" stroke="#c4176c" stroke-width="5"/><path d="M24-62L4-70M62-60L82-70" stroke="#2c7d1f" stroke-width="6"/>
+<ellipse cx="42" cy="-16" rx="25" ry="21" fill="#1b7fc0"/><ellipse cx="35" cy="-20" rx="4" ry="6" fill="#111"/><ellipse cx="51" cy="-20" rx="4" ry="6" fill="#111"/><path d="M38-8h10l-5 8z" fill="#111"/></g></svg>Graphics in 5 Minutes</a></div></header>
+<main id="main">
+<section class="band sky first"><div class="in intro"><div class="words"><h1>Build your own pelican game</h1><p class="lead">Make a video game where a pelican rides a bicycle. You describe it in plain English, and AI writes the code. You don't need to know how to code.</p><p class="lead">You get a cartoon TA to help you. Choose the Engineer, the Agent, or the Professor. Your TA gets you started, gives you feedback, and checks off your assignment.</p></div><div class="trio"><img src="engineer.png" alt="The Engineer" width="386" height="560"><img src="agent.png" alt="The Agent" width="555" height="560"><img src="professor.png" alt="Professor" width="339" height="560"></div></div></section>
+<div class="band"><div class="in"><div class="steps">
+<section><h2>1. Get a coding agent</h2><p>Pick one. They all work on Mac and Windows.</p>
+<table><thead><tr><th scope="col">Agent</th><th scope="col">Cost</th><th scope="col">Age</th></tr></thead><tbody>
+<tr><th scope="row"><a href="https://claude.com/download">Claude Code</a> (in the Claude app)</th><td>Paid plan, $20 a month</td><td>18+</td></tr>
+<tr><th scope="row"><a href="https://chatgpt.com/download">Codex</a> (in the ChatGPT app)</th><td>Free to try, with limits</td><td>13+, with a parent's OK if you're under 18</td></tr>
+<tr><th scope="row"><a href="https://antigravity.google/download">Antigravity</a> (from Google)</th><td>Free, with weekly limits</td><td>18+</td></tr></tbody></table>
+<p>Claude Code is the one in the video. Prices checked December 2026.</p>
+<p>Download the app and sign in. In Claude, click the Code tab. In ChatGPT, choose Codex.</p></section>
+<section><h2>2. Paste this into your agent</h2>
+<div class="paste"><p id="msg">Download https://g5min.org/pelican.zip and unzip it into a new folder called <span style="white-space:nowrap">pelican-game</span>. Then read SKILL.md in that folder and be my TA for the assignment.</p><button type="button" id="copy">Copy</button><span class="copied" id="copied" role="status"></span></div>
+<p>Your agent may ask before it downloads or saves anything. That's normal. Say yes to the g5min.org download.</p>
+<p>Your TA takes it from there.</p>
+<p>Download not working? <a href="../pelican.zip">Get the folder yourself</a>, unzip it, open it in your agent, and type "be my TA".</p></section>
+<section><h2>You're done when</h2><ul><li>Your pelican rides a bicycle.</li><li>The game works.</li><li>You made it better at least three times, with your own ideas.</li><li>You think it's fun.</li></ul><p>The TA can check the first three. Only you can check the last one.</p></section>
+<section><h2>Stuck?</h2><p>Tell your TA what went wrong, in your own words. "The pelican fell through the road" is a great bug report.</p><p>Your agent may ask before it does something, like saving a file. Read what it says. If you're not sure, ask your TA what it means.</p></section>
+</div></div></div></main>
+<footer><div class="in"><p>Graphics in 5 Minutes is made by <a href="https://www.smseitz.com/">Steve Seitz</a>, Professor in the Allen School of Computer Science &amp; Engineering, University of Washington.</p><nav aria-label="Footer"><a href="../graphics/">Graphics</a><a href="../ai/">Generative AI</a><a href="../pelican/" aria-current="page">Pelican game</a><a href="https://www.youtube.com/@g5min">YouTube</a></nav></div></footer>
+<script src="../site.js"></script><script>
+document.getElementById('copy').onclick = async () => {
+  const msg = document.getElementById('msg'), out = document.getElementById('copied');
+  try { await navigator.clipboard.writeText(msg.textContent); out.textContent = 'Copied'; }
+  catch { getSelection().selectAllChildren(msg); out.textContent = 'Selected. Now copy it.'; }
+};
+</script></body></html>
