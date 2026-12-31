@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your buddy</title>
+<script>
+// The buddy changes only this part.
+const progress = {
+  "buddy": "",
+  "say": "",
+  "game": 0,
+  "pelican": false,
+  "works": false,
+  "sound": false,
+  "improvements": []
+};
+</script>
+<style>
+@font-face{font-family:Fredoka;src:url(pictures/Fredoka.ttf);font-weight:300 700}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#eaf6fd;color:#14203a;font:500 20px/1.35 Fredoka,ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif}
+main{max-width:620px;margin:0 auto;padding:18px 20px 32px}
+h1{font-size:27px;line-height:1.15;margin:0 0 14px;color:#1b6f8c}
+.lead{font-size:22px;margin:0 0 16px}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center}
+.pick>div{background:#fff;border-radius:16px;padding:16px 6px 12px}.pick .buddy{height:min(190px,calc((100vw - 64px)/3 - 14px));margin:0 auto 8px}
+.bubble{position:relative;background:#fff;border:3px solid #14203a;border-radius:22px;padding:16px 20px;font-size:23px;overflow-wrap:anywhere}
+.bubble:after{content:"";position:absolute;left:calc(50% - 9px);bottom:-12px;width:18px;height:18px;background:#fff;border:solid #14203a;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.buddy{position:relative;width:fit-content;margin:24px auto 0;height:clamp(200px,38vh,340px);transform-origin:50% 100%;animation:breathe 3.6s ease-in-out infinite alternate}
+.buddy img{display:block;height:100%;width:auto;max-width:none}
+.buddy.moves img{opacity:0}.buddy .move{position:absolute;background-repeat:no-repeat;visibility:hidden}.buddy.moves .move{visibility:visible}
+.buddy .blink,.buddy .look{position:absolute;top:0;left:0;opacity:0}.buddy.blinks .blink,.buddy.looks .look{opacity:1}.buddy.blinks .look{opacity:0}
+@keyframes breathe{to{transform:scale(1.004,1.014)}}
+
+@media (prefers-reduced-motion:reduce){.buddy{animation:none}}
+.play{text-align:center;margin:14px 0 0}.play a{display:inline-block;background:#14203a;color:#fff;text-decoration:none;border-radius:12px;padding:9px 18px}.play a:focus-visible{outline:3px solid #1b6f8c;outline-offset:3px}
+.hint{text-align:center;margin:14px 0 0;font-size:19px;color:#43506b}
+#check{margin-top:28px;padding-top:18px;border-top:2px solid #14203a2e}
+h2{font-size:20px;margin:0 0 10px;color:#1b6f8c}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:18px}
+li{display:flex;gap:10px;align-items:flex-start;color:#43506b}li.done{color:#14203a}li small{display:block;font-size:16px;color:#43506b}
+li i{flex:none;width:22px;height:22px;margin-top:1px;border:2px dashed #8792a8;border-radius:50%}
+li.done i{background:#178a45 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M4 11l5 5 9-10' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat;border:2px solid #178a45}
+#done{background:#74117d;color:#fff;border-radius:16px;padding:14px 20px;margin:0 0 16px;font-size:28px;text-align:center}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+</style></head><body><main>
+<h1>Build your own pelican game</h1>
+<p id="done" hidden>Assignment 1 complete!</p>
+<section id="choose"><p class="lead">Who should be your buddy? Type a name in the chat.</p>
+<div class="pick"><div><div class="buddy"><img src="pictures/engineer.png" alt=""><img class="blink" src="pictures/engineer-blink.png" alt=""><img class="look" src="pictures/engineer-look.png" alt=""></div>Engineer</div><div><div class="buddy"><img src="pictures/agent.png" alt=""><img class="blink" src="pictures/agent-blink.png" alt=""><img class="look" src="pictures/agent-look.png" alt=""></div>Agent</div><div><div class="buddy"><img src="pictures/professor.png" alt=""><img class="blink" src="pictures/professor-blink.png" alt=""><img class="look" src="pictures/professor-look.png" alt=""></div>Professor</div></div></section>
+<section id="help" hidden><div class="bubble" id="say"></div>
+<div class="buddy" data-buddy="engineer" hidden><img src="pictures/engineer.png" alt="Engineer"><img class="blink" src="pictures/engineer-blink.png" alt=""><img class="look" src="pictures/engineer-look.png" alt=""></div><div class="buddy" data-buddy="engineer-cheer" hidden><img src="pictures/engineer-cheer.png" alt="Engineer, cheering"><img class="blink" src="pictures/engineer-cheer-blink.png" alt=""><img class="look" src="pictures/engineer-cheer-look.png" alt=""></div><div class="buddy" data-buddy="agent" hidden><img src="pictures/agent.png" alt="Agent"><img class="blink" src="pictures/agent-blink.png" alt=""><img class="look" src="pictures/agent-look.png" alt=""></div><div class="buddy" data-buddy="agent-cheer" hidden><img src="pictures/agent-cheer.png" alt="Agent, cheering"><img class="blink" src="pictures/agent-cheer-blink.png" alt=""><img class="look" src="pictures/agent-cheer-look.png" alt=""></div><div class="buddy" data-buddy="professor" hidden><img src="pictures/professor.png" alt="Professor"><img class="blink" src="pictures/professor-blink.png" alt=""><img class="look" src="pictures/professor-look.png" alt=""></div><div class="buddy" data-buddy="professor-cheer" hidden><img src="pictures/professor-cheer.png" alt="Professor, cheering"><img class="blink" src="pictures/professor-cheer-blink.png" alt=""><img class="look" src="pictures/professor-cheer-look.png" alt=""></div>
+<p class="hint" id="hint" role="status">Type your answer in the chat.</p>
+<p class="play" id="play" hidden><a href="game.html">Play your game</a></p>
+<div id="check" hidden><h2>Assignment checklist</h2><ul id="list"></ul></div></section>
+</main>
+<script>
+const $ = id => document.getElementById(id), WHO = ['engineer', 'agent', 'professor'];
+// On g5min.org the progress comes from the end of the address, after the #. Browsers never send that part to the website.
+function fromAddress() {
+  const q = {}; // split only before a name we know, so a stray & in the words does no harm
+  for (const part of location.hash.slice(1).split(/&(?=(?:buddy|say|working|pelican|works|improvements)=)/)) {
+    const at = part.indexOf('='), words = part.slice(at + 1).replace(/\+/g, ' ');
+    try { q[part.slice(0, at)] = decodeURIComponent(words); } catch { q[part.slice(0, at)] = decodeURIComponent(words.replace(/%(?![0-9a-f]{2})/gi, '%25').replace(/%[89a-f][0-9a-f]/gi, '')); }
+  }
+  return tidy(q);
+}
+// Small slips in how the progress was written shouldn't break the page.
+function tidy(p) {
+  p = p || {}; const yes = v => /^(1|true|yes)$/i.test(String(v)); let list = p.improvements || [];
+  if (typeof list === 'string') { try { list = JSON.parse(list); } catch { list = list.split('|'); } }
+  if (!Array.isArray(list)) list = [];
+  return { buddy: String(p.buddy || '').trim().toLowerCase(), say: String(p.say || '').slice(0, 260), game: p.game, working: yes(p.working) && !/\?\s*$|just ask\.\s*$/.test(p.say || ''), pelican: yes(p.pelican), works: yes(p.works),
+    improvements: list.map(s => String(s ?? '').trim().slice(0, 60)).filter(Boolean).slice(0, 30) };
+}
+// If the page is open in two tabs, both show the newest progress. It's kept only in this browser.
+const KEY = 'pelican-buddy';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
+const save = list => { try { localStorage.setItem(KEY, JSON.stringify(list.slice(-60))); } catch {} };
+const fromFile = () => tidy(typeof progress === 'undefined' ? null : progress); // undefined if the file was saved with a mistake in it
+function newest() {
+  if (location.hash.length < 2) { if (location.protocol !== 'file:') save([]); return fromFile(); }
+  const p = fromAddress(), text = JSON.stringify(p);
+  const seen = p.pelican || p.works || p.improvements.length ? load() : []; // no game yet: a fresh start
+  if (seen.includes(text)) return JSON.parse(seen[seen.length - 1]); // an old link: show the newest instead
+  save([...seen, text]); return p;
+}
+function show(p = newest()) {
+  p = tidy(p);
+  const mine = p.improvements, known = WHO.includes(p.buddy);
+  const complete = known && p.pelican && p.works && mine.length >= 5 && !p.working;
+  $('choose').hidden = known; $('help').hidden = !known; $('done').hidden = !complete; $('help').classList.toggle('working', !!p.working);
+  $('hint').textContent = p.working ? 'Working on it. This can take a minute or two.' : 'Type your answer in the chat.';
+  $('play').hidden = location.protocol !== 'file:' || !p.game || !!p.working; // only the copy in the player's folder can reach the game
+  $('check').hidden = !(p.pelican || p.works || mine.length); // nothing to check until there's a game
+  for (const pic of document.querySelectorAll('[data-buddy]')) pic.hidden = pic.dataset.buddy !== p.buddy + (complete ? '-cheer' : '');
+  $('say').textContent = p.say || 'Hi! What game should we make? For example: Make a video game where a pelican rides a bicycle on the beach.';
+  $('list').replaceChildren(...[[p.pelican, 'A pelican rides a bicycle'], [p.works, 'The game works'],
+    [mine.length >= 5, 'Your improvements: ' + mine.length + (mine.length < 5 ? ' of 5' : ''), mine.join(', ')]].map(([ok, text, more]) => {
+      const li = document.createElement('li'), words = document.createElement('span'), sr = document.createElement('span');
+      li.className = ok ? 'done' : ''; sr.className = 'sr'; sr.textContent = ok ? 'Done: ' : 'Not yet: '; words.append(sr, text);
+      if (more) { const s = document.createElement('small'); s.textContent = more; words.append(s); }
+      li.append(document.createElement('i'), words); return li; }));
+}
+const peek = location.hash === '#peek' && parent !== window;
+if (!peek) show(); addEventListener('hashchange', () => show());
+addEventListener('storage', e => { const seen = e.key === KEY ? load() : []; if (seen.length) show(JSON.parse(seen[seen.length - 1])); });
+// Small signs of life: each character blinks, looks around, and now and then moves its arms.
+// pictures/<name>-moves.webp is a strip of drawings, each a little bigger than the character. Every list below is the order to show them in.
+const rise = [8, 9, 10, 11, 12, 13, 14, 15], WAVE = [0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7], RAISE = [...rise, ...Array(14).fill(15), ...[...rise].reverse()];
+function liven(b) {
+  const img = b.querySelector('img'), src = img.getAttribute('src'), list = src.includes('cheer') ? [WAVE] : [WAVE, RAISE], count = src.includes('cheer') ? 8 : 16, PAD = 70;
+  let strip, el, busy = false;
+  const fetchStrip = () => { // only for a character that's on the screen
+    strip = new Image(); strip.src = src.replace('.png', '-moves.webp');
+    strip.onload = () => {
+      const w = img.naturalWidth, h = img.naturalHeight; if (!w) return;
+      el = document.createElement('div'); el.className = 'move';
+      Object.assign(el.style, { left: -PAD / w * 100 + '%', width: (w + 2 * PAD) / w * 100 + '%', top: -PAD / h * 100 + '%', height: (h + PAD) / h * 100 + '%', backgroundImage: `url("${strip.src}")`, backgroundSize: count * 100 + '% 100%' });
+      b.append(el);
+    };
+  };
+  const blink = () => { if (busy) return; b.classList.add('blinks'); setTimeout(() => b.classList.remove('blinks'), 130); };
+  const move = () => {
+    if (!el || busy) return; busy = true; b.classList.remove('blinks', 'looks');
+    const order = list[Math.random() * list.length | 0]; let i = 0;
+    const step = () => {
+      if (i === order.length) { b.classList.remove('moves'); busy = false; return; }
+      el.style.backgroundPosition = order[i++] / (count - 1) * 100 + '% 0'; b.classList.add('moves'); setTimeout(step, 75);
+    }; step();
+  };
+  const soon = () => setTimeout(() => {
+    if (b.offsetHeight) {
+      if (!strip) fetchStrip();
+      const n = Math.random();
+      blink(); if (n < .2) setTimeout(blink, 280); else if (n < .45 && !busy) { b.classList.add('looks'); setTimeout(() => { blink(); b.classList.remove('looks'); }, 1300); }
+    }
+    soon();
+  }, 2200 + Math.random() * 3000);
+  b.style.animationDelay = -Math.random() * 3 + 's'; if (b.offsetHeight) fetchStrip(); setTimeout(soon, Math.random() * 1200);
+  const arms = wait => setTimeout(() => { if (b.offsetHeight) move(); arms(9000 + Math.random() * 2000); }, wait); // about every 10 seconds
+  arms(3000 + Math.random() * 4000);
+}
+if (!peek && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('.buddy').forEach(liven);
+// When opened as an ordinary file, look for changes every second or two.
+// A hidden second copy of the page reads the file and passes the progress on, so this page never has to flash or restart.
+if (peek) { if (typeof progress !== 'undefined') parent.postMessage({ progress }, '*'); }
+else if (location.protocol === 'file:') {
+  let frame, missed = 0, works = false, last = JSON.stringify(typeof progress === 'undefined' ? null : progress);
+  addEventListener('message', e => {
+    if (!frame || e.source !== frame.contentWindow || !e.data || !e.data.progress) return;
+    missed = 0; works = true; const text = JSON.stringify(e.data.progress); if (text !== last) { last = text; show(e.data.progress); }
+  });
+  setInterval(() => {
+    if (missed > 2 && !works) return location.reload(); // the hidden copy isn't allowed in this browser: read the file the plain way
+    missed++; if (frame) frame.remove();
+    frame = document.createElement('iframe'); frame.hidden = true; frame.src = location.href.split('#')[0] + '#peek'; document.body.append(frame);
+  }, 1500);
+}
+</script></body></html>
