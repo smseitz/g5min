@@ -26,6 +26,7 @@ h1{font-size:27px;line-height:1.15;margin:0 0 14px;color:#1b6f8c}
 .bubble:after{content:"";position:absolute;left:calc(50% - 9px);bottom:-12px;width:18px;height:18px;background:#fff;border:solid #14203a;border-width:0 3px 3px 0;transform:rotate(45deg)}
 .buddy{position:relative;width:fit-content;margin:24px auto 0;height:clamp(200px,38vh,340px);transform-origin:50% 100%;animation:breathe 3.6s ease-in-out infinite alternate}
 .buddy img{display:block;height:100%;width:auto;max-width:none}
+.buddy.moves img{opacity:0}.buddy .move{position:absolute;background-repeat:no-repeat;visibility:hidden}.buddy.moves .move{visibility:visible}
 .buddy .blink,.buddy .look{position:absolute;top:0;left:0;opacity:0}.buddy.blinks .blink,.buddy.looks .look{opacity:1}.buddy.blinks .look{opacity:0}
 @keyframes breathe{to{transform:scale(1.004,1.014)}}
 
@@ -86,18 +87,58 @@ function show(p = newest()) {
       if (more) { const s = document.createElement('small'); s.textContent = more; words.append(s); }
       li.append(document.createElement('i'), words); return li; }));
 }
-show(); addEventListener('hashchange', () => show());
+const peek = location.hash === '#peek' && parent !== window;
+if (!peek) show(); addEventListener('hashchange', () => show());
 addEventListener('storage', e => { const seen = e.key === KEY ? load() : []; if (seen.length) show(JSON.parse(seen[seen.length - 1])); });
-// Small signs of life: each character blinks and sometimes looks around.
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) for (const b of document.querySelectorAll('.buddy')) {
-  const blink = () => { b.classList.add('blinks'); setTimeout(() => b.classList.remove('blinks'), 130); };
+// Small signs of life: each character blinks, looks around, and now and then moves its arms.
+// pictures/<name>-moves.webp is a strip of drawings, each a little bigger than the character. Every list below is the order to show them in.
+const rise = [8, 9, 10, 11, 12, 13, 14, 15], WAVE = [0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7], RAISE = [...rise, ...Array(14).fill(15), ...[...rise].reverse()];
+function liven(b) {
+  const img = b.querySelector('img'), src = img.getAttribute('src'), list = src.includes('cheer') ? [WAVE] : [WAVE, RAISE], count = src.includes('cheer') ? 8 : 16, PAD = 70;
+  let strip, el, busy = false;
+  const fetchStrip = () => { // only for a character that's on the screen
+    strip = new Image(); strip.src = src.replace('.png', '-moves.webp');
+    strip.onload = () => {
+      const w = img.naturalWidth, h = img.naturalHeight; if (!w) return;
+      el = document.createElement('div'); el.className = 'move';
+      Object.assign(el.style, { left: -PAD / w * 100 + '%', width: (w + 2 * PAD) / w * 100 + '%', top: -PAD / h * 100 + '%', height: (h + PAD) / h * 100 + '%', backgroundImage: `url("${strip.src}")`, backgroundSize: count * 100 + '% 100%' });
+      b.append(el);
+    };
+  };
+  const blink = () => { if (busy) return; b.classList.add('blinks'); setTimeout(() => b.classList.remove('blinks'), 130); };
+  const move = () => {
+    if (!el || busy) return; busy = true; b.classList.remove('blinks', 'looks');
+    const order = list[Math.random() * list.length | 0]; let i = 0;
+    const step = () => {
+      if (i === order.length) { b.classList.remove('moves'); busy = false; return; }
+      el.style.backgroundPosition = order[i++] / (count - 1) * 100 + '% 0'; b.classList.add('moves'); setTimeout(step, 75);
+    }; step();
+  };
   const soon = () => setTimeout(() => {
-    blink(); const r = Math.random();
-    if (r < .2) setTimeout(blink, 280); else if (r < .45) { b.classList.add('looks'); setTimeout(() => { blink(); b.classList.remove('looks'); }, 1300); }
+    if (b.offsetHeight) {
+      if (!strip) fetchStrip();
+      const n = Math.random();
+      if (n < .2 && el) move();
+      else { blink(); if (n < .45) setTimeout(blink, 280); else if (n < .65 && !busy) { b.classList.add('looks'); setTimeout(() => { blink(); b.classList.remove('looks'); }, 1300); } }
+    }
     soon();
-  }, 2200 + Math.random() * 3300);
-  b.style.animationDelay = -Math.random() * 3 + 's'; setTimeout(soon, Math.random() * 1200);
+  }, 2200 + Math.random() * 3000);
+  b.style.animationDelay = -Math.random() * 3 + 's'; if (b.offsetHeight) fetchStrip(); setTimeout(soon, Math.random() * 1200);
 }
+if (!peek && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('.buddy').forEach(liven);
 // When opened as an ordinary file, look for changes every few seconds.
-if (location.protocol === 'file:') setTimeout(() => location.reload(), 4000);
+// A hidden second copy of the page reads the file and passes the progress on, so this page never has to flash or restart.
+if (peek) parent.postMessage({ progress }, '*');
+else if (location.protocol === 'file:') {
+  let frame, answered = true, works = false, last = JSON.stringify(progress);
+  addEventListener('message', e => {
+    if (!frame || e.source !== frame.contentWindow || !e.data || !e.data.progress) return;
+    answered = works = true; const text = JSON.stringify(e.data.progress); if (text !== last) { last = text; show(e.data.progress); }
+  });
+  setInterval(() => {
+    if (!answered && !works) return location.reload(); // the hidden copy isn't allowed in this browser: read the file the plain way
+    answered = false; if (frame) frame.remove();
+    frame = document.createElement('iframe'); frame.hidden = true; frame.src = location.href.split('#')[0] + '#peek'; document.body.append(frame);
+  }, 4000);
+}
 </script></body></html>
