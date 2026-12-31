@@ -127,19 +127,19 @@ function liven(b) {
   arms(3000 + Math.random() * 4000);
 }
 if (!peek && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('.buddy').forEach(liven);
-// When opened as an ordinary file, look for changes every few seconds.
+// When opened as an ordinary file, look for changes every second or two.
 // A hidden second copy of the page reads the file and passes the progress on, so this page never has to flash or restart.
 if (peek) parent.postMessage({ progress }, '*');
 else if (location.protocol === 'file:') {
-  let frame, answered = true, works = false, last = JSON.stringify(progress);
+  let frame, missed = 0, works = false, last = JSON.stringify(progress);
   addEventListener('message', e => {
     if (!frame || e.source !== frame.contentWindow || !e.data || !e.data.progress) return;
-    answered = works = true; const text = JSON.stringify(e.data.progress); if (text !== last) { last = text; show(e.data.progress); }
+    missed = 0; works = true; const text = JSON.stringify(e.data.progress); if (text !== last) { last = text; show(e.data.progress); }
   });
   setInterval(() => {
-    if (!answered && !works) return location.reload(); // the hidden copy isn't allowed in this browser: read the file the plain way
-    answered = false; if (frame) frame.remove();
+    if (missed > 2 && !works) return location.reload(); // the hidden copy isn't allowed in this browser: read the file the plain way
+    missed++; if (frame) frame.remove();
     frame = document.createElement('iframe'); frame.hidden = true; frame.src = location.href.split('#')[0] + '#peek'; document.body.append(frame);
-  }, 4000);
+  }, 1500);
 }
 </script></body></html>
