@@ -118,12 +118,13 @@ function liven(b) {
     if (b.offsetHeight) {
       if (!strip) fetchStrip();
       const n = Math.random();
-      if (n < .2 && el) move();
-      else { blink(); if (n < .45) setTimeout(blink, 280); else if (n < .65 && !busy) { b.classList.add('looks'); setTimeout(() => { blink(); b.classList.remove('looks'); }, 1300); } }
+      blink(); if (n < .2) setTimeout(blink, 280); else if (n < .45 && !busy) { b.classList.add('looks'); setTimeout(() => { blink(); b.classList.remove('looks'); }, 1300); }
     }
     soon();
   }, 2200 + Math.random() * 3000);
   b.style.animationDelay = -Math.random() * 3 + 's'; if (b.offsetHeight) fetchStrip(); setTimeout(soon, Math.random() * 1200);
+  const arms = wait => setTimeout(() => { if (b.offsetHeight) move(); arms(9000 + Math.random() * 2000); }, wait); // about every 10 seconds
+  arms(3000 + Math.random() * 4000);
 }
 if (!peek && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('.buddy').forEach(liven);
 // When opened as an ordinary file, look for changes every few seconds.
