@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your TA</title>
+<script>
+// The TA changes only this part.
+const progress = {
+  "ta": "",
+  "say": "",
+  "game": 0,
+  "pelican": false,
+  "works": false,
+  "improvements": []
+};
+</script>
+<style>
+@font-face{font-family:Fredoka;src:url(pictures/Fredoka.ttf);font-weight:300 700}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#eaf6fd;color:#14203a;font:500 20px/1.35 Fredoka,ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif}
+main{max-width:620px;margin:0 auto;padding:18px 20px 32px}
+h1{font-size:27px;line-height:1.15;margin:0 0 14px;color:#1b6f8c}
+.lead{font-size:22px;margin:0 0 16px}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center}
+.pick div{background:#fff;border-radius:16px;padding:16px 6px 12px}.pick img{height:clamp(110px,30vw,190px);width:100%;object-fit:contain;display:block;margin:0 auto 8px}
+.bubble{position:relative;background:#fff;border:3px solid #14203a;border-radius:22px;padding:16px 20px;font-size:23px;overflow-wrap:anywhere}
+.bubble:after{content:"";position:absolute;left:calc(50% - 9px);bottom:-12px;width:18px;height:18px;background:#fff;border:solid #14203a;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.ta{display:block;height:clamp(200px,38vh,340px);max-width:100%;margin:24px auto 0;object-fit:contain}
+ul{list-style:none;margin:20px 0 0;padding:18px 20px;display:grid;gap:12px;background:#fff;border-radius:16px}
+li{display:flex;gap:12px;align-items:flex-start}li small{display:block;font-size:17px;color:#43506b}
+li i{flex:none;width:28px;height:28px;border:3px solid #14203a;border-radius:8px;background:#fff}
+li.done i{background:#178a45 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M4 11l5 5 9-10' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/22px no-repeat;border-color:#178a45}
+#done{background:#74117d;color:#fff;border-radius:16px;padding:14px 20px;margin:0 0 16px;font-size:28px;text-align:center}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+</style></head><body><main>
+<h1>Build your own pelican game</h1>
+<p id="done" hidden>Assignment 1 complete!</p>
+<section id="choose"><p class="lead">Who should be your TA? Type a name in the chat.</p>
+<div class="pick"><div><img src="pictures/engineer.png" alt="">Engineer</div><div><img src="pictures/agent.png" alt="">Agent</div><div><img src="pictures/professor.png" alt="">Professor</div></div></section>
+<section id="help" hidden><div class="bubble" id="say"></div>
+<img class="ta" data-ta="engineer" src="pictures/engineer.png" alt="Engineer" hidden><img class="ta" data-ta="engineer-cheer" src="pictures/engineer-cheer.png" alt="Engineer, cheering" hidden><img class="ta" data-ta="agent" src="pictures/agent.png" alt="Agent" hidden><img class="ta" data-ta="agent-cheer" src="pictures/agent-cheer.png" alt="Agent, cheering" hidden><img class="ta" data-ta="professor" src="pictures/professor.png" alt="Professor" hidden><img class="ta" data-ta="professor-cheer" src="pictures/professor-cheer.png" alt="Professor, cheering" hidden>
+<ul id="list"></ul></section>
+</main>
+<script>
+const $ = id => document.getElementById(id), WHO = ['engineer', 'agent', 'professor'];
+// On g5min.org the progress comes from the end of the address, after the #. Browsers never send that part to the website.
+function fromAddress() {
+  const q = new URLSearchParams(location.hash.slice(1)), yes = k => ['1', 'true', 'yes'].includes(q.get(k));
+  return { ta: q.get('ta'), say: (q.get('say') || '').slice(0, 200), pelican: yes('pelican'), works: yes('works'),
+    improvements: (q.get('improvements') || '').split('|').map(s => s.trim().slice(0, 60)).filter(Boolean).slice(0, 30) };
+}
+function show() {
+  const p = location.hash.length > 1 ? fromAddress() : progress, mine = p.improvements, known = WHO.includes(p.ta);
+  const complete = known && p.pelican && p.works && mine.length >= 3;
+  $('choose').hidden = known; $('help').hidden = !known; $('done').hidden = !complete;
+  for (const pic of document.querySelectorAll('[data-ta]')) pic.hidden = pic.dataset.ta !== p.ta + (complete ? '-cheer' : '');
+  $('say').textContent = p.say || 'Hi! Type your first sentence in the chat.';
+  $('list').replaceChildren(...[[p.pelican, 'A pelican rides a bicycle'], [p.works, 'The game works'],
+    [mine.length >= 3, 'Your own improvements: ' + mine.length + (mine.length < 3 ? ' of 3' : ''), mine.join(', ')]].map(([ok, text, more]) => {
+      const li = document.createElement('li'), words = document.createElement('span'), sr = document.createElement('span');
+      li.className = ok ? 'done' : ''; sr.className = 'sr'; sr.textContent = ok ? 'Done: ' : 'Not yet: '; words.append(sr, text);
+      if (more) { const s = document.createElement('small'); s.textContent = more; words.append(s); }
+      li.append(document.createElement('i'), words); return li; }));
+}
+show(); addEventListener('hashchange', show);
+// When opened as an ordinary file, look for changes every few seconds.
+if (location.protocol === 'file:') setTimeout(() => location.reload(), 4000);
+</script></body></html>
