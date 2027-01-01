@@ -73,7 +73,7 @@ function tidy(p) {
   if (typeof list === 'string') { try { list = JSON.parse(list); } catch { list = list.split('|'); } }
   if (!Array.isArray(list)) list = [];
   return { buddy: String(p.buddy || '').trim().toLowerCase(), say: String(p.say || '').slice(0, 260), game: p.game, working: yes(p.working) && !/\?\s*$|just ask\.\s*$/.test(p.say || ''), pelican: yes(p.pelican), works: yes(p.works),
-    improvements: list.map(s => String(s ?? '').trim().slice(0, 60)).filter(Boolean).slice(0, 30) };
+    improvements: list.map(s => String(s ?? '').trim().slice(0, 100)).filter(Boolean).slice(0, 30) };
 }
 // If the page is open in two tabs, both show the newest progress. It's kept only in this browser.
 const KEY = 'pelican-buddy';

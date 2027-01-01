@@ -10,7 +10,8 @@
 .steps{max-width:820px}.steps section+section{margin-top:52px}.steps p,.steps ul{margin-top:12px}.steps ul{padding-left:24px;margin-bottom:0}.steps li+li{margin-top:6px}
 table{border-collapse:collapse;width:100%;margin-top:18px}th,td{text-align:left;padding:12px 16px 12px 0;border-bottom:2px solid #14203a24;vertical-align:top}th[scope=row]{font-weight:700}
 .paste{background:var(--sun);border-radius:16px;padding:20px 22px;margin-top:18px}.paste p{font-size:20px;margin:0;overflow-wrap:anywhere}
-.paste button{font:700 17px "Atkinson Hyperlegible",sans-serif;min-height:48px;padding:0 24px;margin-top:16px;border:0;border-radius:12px;background:var(--ink);color:#fff;cursor:pointer}.paste button:hover{background:#000}.copied{margin-left:14px;font-weight:700}
+.paste button,#fb button{font:700 17px "Atkinson Hyperlegible",sans-serif;min-height:48px;padding:0 24px;margin-top:16px;border:0;border-radius:12px;background:var(--ink);color:#fff;cursor:pointer}.paste button:hover,#fb button:hover{background:#000}#fb button:disabled{opacity:.6}.copied{margin-left:14px;font-weight:700}
+#fb label{display:block;font-weight:700;margin-top:20px}#fb textarea,#fb select{display:block;font:inherit;color:inherit;background:#fff;border:2px solid #14203a80;border-radius:12px;padding:12px 14px;margin-top:8px;box-sizing:border-box;max-width:100%}#fb textarea{width:100%;resize:vertical}#fb select{min-height:48px}#fb .small{font-size:17px}
 .steps h3{font-size:24px;margin-top:32px}.steps details{border-bottom:2px solid #14203a24}.steps summary{font-weight:700;padding:12px 0;min-height:48px;box-sizing:border-box;cursor:pointer}.steps details>:last-child{margin-bottom:18px}.steps details>:nth-child(2){margin-top:0}
 @media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}.intro .words{padding-bottom:0}}
 @media(max-width:560px){thead{position:absolute;clip-path:inset(50%)}tr{display:block;padding:12px 0;border-bottom:2px solid #14203a24}th,td{display:block;border:0;padding:2px 0}}
@@ -38,6 +39,12 @@ table{border-collapse:collapse;width:100%;margin-top:18px}th,td{text-align:left;
 <p>Download not working? <a href="../pelican.zip">Download it yourself</a> and unzip it. You get a folder called "pelican" in your Downloads. Then paste this into your agent instead: "Move the pelican folder from my Downloads into a new folder called pelican-game. Then read SKILL.md in that folder and be my buddy for the assignment."</p></section>
 <section><h2>You're done when</h2><ul><li>Your pelican rides a bicycle.</li><li>The game works.</li><li>You made it better at least five times, one turn at a time.</li></ul><p>Your buddy checks these off. Keep going as long as you like.</p></section>
 <section><h2>Stuck?</h2><p>Tell your buddy what went wrong, in your own words. "The pelican fell through the road" is a great bug report.</p><p>Your agent may ask before it does something, like saving a file. Read what it says. If you're not sure, ask your buddy what it means.</p></section>
+<section id="feedback"><h2>Tell us how it went</h2><p>Your comments help make this assignment better.</p>
+<form id="fb" action="https://docs.google.com/forms/d/e/1FAIpQLSfmck2xj0b5a7vRvGLuKTdTHQSWwmVvplIkjAmMAYqYEUMkmQ/formResponse" method="post">
+<label for="fbtext">How did it go? What was confusing?</label><textarea id="fbtext" name="entry.776710119" rows="5" maxlength="3000" required></textarea>
+<label for="fbapp">Which app did you use? (optional)</label><select id="fbapp" name="entry.1758239270"><option value="">Choose one</option><option>Claude Code</option><option>Codex</option><option>Antigravity</option><option>Something else</option></select>
+<p class="small">Please leave out your name and anything private. Comments are saved in a Google Form, and an AI agent helps read them. We can't write back.</p>
+<button type="submit">Send</button><span class="copied" id="fbout" role="status"></span></form></section>
 </div></div></div></main>
 <footer><div class="in"><p>Graphics in 5 Minutes is made by <a href="https://www.smseitz.com/">Steve Seitz</a>.</p><nav aria-label="Footer"><a href="../graphics/">Graphics</a><a href="../ai/">Generative AI</a><a href="../pelican/" aria-current="page">Pelican game</a><a href="https://www.youtube.com/@g5min">YouTube</a></nav></div></footer>
 <script src="../site.js"></script><script>
@@ -45,5 +52,14 @@ document.getElementById('copy').onclick = async () => {
   const msg = document.getElementById('msg'), out = document.getElementById('copied');
   try { await navigator.clipboard.writeText(msg.textContent); out.textContent = 'Copied'; }
   catch { getSelection().selectAllChildren(msg); out.textContent = 'Selected. Now copy it.'; }
+};
+document.getElementById('fb').onsubmit = async e => {
+  e.preventDefault();
+  const form = e.target, text = form.querySelector('textarea'), button = form.querySelector('button'), out = document.getElementById('fbout');
+  if (!text.value.trim()) { out.textContent = 'Write something first.'; text.focus(); return; }
+  button.disabled = true; out.textContent = 'Sending...';
+  try { await fetch(form.action, {method: 'POST', mode: 'no-cors', body: new URLSearchParams(new FormData(form))}); form.reset(); out.textContent = 'Sent. Thank you!'; }
+  catch { out.textContent = 'That didn\'t send. Check your internet and try again.'; }
+  button.disabled = false;
 };
 </script></body></html>
