@@ -99,7 +99,7 @@ function show(p = newest()) {
   for (const pic of document.querySelectorAll('[data-buddy]')) pic.hidden = pic.dataset.buddy !== p.buddy + (complete ? '-cheer' : p.working ? '-working' : '');
   const work = known && document.querySelector(`[data-buddy="${p.buddy}-working"] img`); // typing, or using the toolbox; loaded early so it's ready
   if (work && !work.src) work.src = work.dataset.src + (CALM ? '.png' : '.webp');
-  $('say').textContent = p.say || "Let's make your pelican game! Finish this sentence: Make a game where a pelican rides a bicycle... It could be on the beach, in space, or anywhere you like.";
+  $('say').textContent = p.say || "Let's make your pelican game! Finish this sentence: “Make a game where a pelican rides a bicycle...” It could be on the beach, in space, or anywhere you like.";
   $('list').replaceChildren(...[[p.pelican, 'A pelican rides a bicycle'], [p.works, 'The game works'],
     [mine.length >= 5, 'Your improvements: ' + mine.length + (mine.length < 5 ? ' of 5' : ''), mine.join(', ')]].map(([ok, text, more]) => {
       const li = document.createElement('li'), words = document.createElement('span'), sr = document.createElement('span');
